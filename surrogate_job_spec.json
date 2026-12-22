@@ -1,0 +1,108 @@
+{
+  "request": "Use existing CFD results for the inclined plate, flat plate and cone only. Preserve original files. Do not run Fluent.",
+  "workspace": "C:/Users/jzhang/Personal/0_Publications/Pub_2026/Engineering_Education_Jet_Lab/More_Data",
+  "cfd_root": "cfd_runs/2026-12-10/panel_matched_targets",
+  "targets": {
+    "45": "inclined flat plate (reference panel 3); its actual wetted surface is elliptical to preserve the circular horizontal projected footprint",
+    "90": "flat plate (reference panel 1)",
+    "135": "concave conical target (reference panel 4)"
+  },
+  "inputs": [
+    "flow rate in US gpm with internal SI conversion",
+    "target geometry as a categorical variable"
+  ],
+  "outputs": {
+    "force": "vertical impact force on the deflector in N, using the accepted averaging window and retaining units, source case and convergence status",
+    "water_surface": "rotatable 3-D alpha_water = 0.5 isosurface reconstructed from the surrogate-predicted volumetric VOF field on the actual CFD mesh; never substitute a decorative analytic jet surface",
+    "pressure": "gauge pressure distribution in Pa on the actual wetted deflector mesh, with rotatable 3-D contour view, consistent color scale and numerical range"
+  },
+  "geometry_controls": {
+    "projected_area_m2": 0.001250266879206481,
+    "projected_diameter_mm": 40,
+    "nominal_center_gap_mm": 97,
+    "note": "Preserve actual stored mesh coordinates and topology; do not revert to earlier superseded spherical-cap or 45-degree conical cases."
+  },
+  "ninety_degree_sources": {
+    "folder": "../Jet_Impact_CFD/Fluent",
+    "case_names": [
+      "Jet_HM15008_90_4gpm-4.cas.h5",
+      "Jet_HM15008_90_transient-2.cas.h5",
+      "Jet_HM15008_90_8gpm-3.cas.h5"
+    ],
+    "approximate_effective_US_gpm": [
+      3.7320831374778027,
+      6.41951997913789,
+      8.053163852344072
+    ],
+    "quality_policy": "Use provisional 20 ms means verified against end snapshots."
+  },
+  "field_locations_to_verify": {
+    "case_coordinates": "meshes/1/nodes/coords/*",
+    "case_connectivity": "meshes/1/faces/nodes/1/{nnodes,nodes} and faces/c0, faces/c1",
+    "deflector_face_zone_id": 3,
+    "pressure": "results/1/phase-1/faces/SV_P/1",
+    "water_vof": "results/1/phase-3/cells/SV_VOF/1",
+    "note": "Confirm phase labels and cell/face IDs for every source, rather than assuming array orders agree. Case and data files must be matched."
+  },
+  "modeling_policy": [
+    "Begin with simple geometry-specific, physics-scaled flow models. About three flow snapshots per geometry support a preliminary interpolation model, not a broadly validated continuous-angle surrogate.",
+    "Build a genuine field surrogate for pressure and VOF; do not only interpolate force and display unrelated CFD pictures.",
+    "Use shared mesh topology within each geometry when verified. A reduced-order representation or bounded field interpolation may be used; constrain predicted VOF to [0,1].",
+    "Label checkpoint field outputs as snapshot-based unless actual time-averaged fields are available. An isosurface of mean VOF must not be called an instantaneous free surface.",
+    "Validate with middle-flow holdout predictions from endpoint-trained models where possible, reporting scalar force errors and field/isosurface errors. Training interpolation accuracy is not independent validation.",
+    "Do not extrapolate outside each geometry's sampled flow range or interpolate between target types as though they were one continuously deforming target.",
+    "Keep the manuscript framing on students' interpretation of discrepancies, with CFD and the surrogate as diagnostic teaching tools. Do not claim improved student learning without assessment evidence."
+  ],
+  "deliverables": [
+    "Local interactive application for selecting target and flow and viewing all three outputs",
+    "Reproducible extraction, model and visualization code with model data and source provenance",
+    "Validation report and convergence qualifications, including the limitations of sparse training data",
+    "Representative scientific figures and guidance for integrating the surrogate into the education manuscript"
+  ],
+  "runtime_notes": {
+    "python": "C:/Users/jzhang/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe",
+    "installed_workspace_packages": [
+      "work/cfd_python (h5py)",
+      "work/cfd_plotting (numpy, matplotlib, plotly)"
+    ],
+    "shell": "Use cmd.exe with login false. Prior sandbox launches of Fluent required escalated execution; use hidden subprocesses and keep originals unchanged.",
+    "solver": "C:/Program Files/ANSYS Inc/ANSYS Student/v261/fluent/ntbin/win64/fluent.exe"
+  },
+  "acceptance_criteria_update": {
+    "continuity_residual_target": 0.002,
+    "other_6_residual_targets": 0.002,
+    "conditional_on_force_stability": true,
+    "time_step_s": 0.0005,
+    "minimum_extra_steps": 400,
+    "force_windows_steps": 100,
+    "force_window_s": 0.05,
+    "required_adjacent_window_comparisons": 1,
+    "adjacent_window_mean_difference_percent": 2.0,
+    "last_window_linear_drift_percent": 2.0,
+    "minimum_fraction_of_steps_meeting_inner_targets": 0.95,
+    "required_last_batches": 1,
+    "maximum_extra_steps_per_case": 2000,
+    "minimum_fraction_steps_meeting_targets": 0.95,
+    "force_stability_required": true,
+    "scope": "Original 6 and 8 US gpm screening. See Validation.md for exceptions."
+  },
+  "early_stop_exception_8gpm_135": {
+    "note": "User requested save after steady force. 327 of 400 planned steps. Field checkpoint during next time step. Force uses completed steps only.",
+    "status": "accepted early by user - steady force",
+    "iteration": 90180,
+    "force_check": {
+      "window_duration_s": 0.05,
+      "window_means_N": [
+        5.136636475781923,
+        5.137072312656399
+      ],
+      "adjacent_mean_differences_percent": [
+        0.008484149101855458
+      ],
+      "last_window_linear_drift_percent": 0.1535644693003167,
+      "last_window_mean_N": 5.137072312656399,
+      "last_window_range_percent": 0.14799888903289543
+    },
+    "fraction_steps_meeting_target": 1.0
+  }
+}

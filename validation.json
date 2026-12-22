@@ -1,0 +1,58 @@
+[
+  {
+    "target": 45,
+    "gpm": 6,
+    "low": 4,
+    "high": 8,
+    "reference_N": 0.8243106786613914,
+    "predicted_N": 0.8053001787046461,
+    "force_abs_pct": 2.306229974797447,
+    "pressure_RMSE_Pa": 85.55159575272586,
+    "pressure_rel_L2_pct": 4.260341978041353,
+    "VOF_MAE": 0.011407840996980667,
+    "wet_cell_IoU": 0.9637827555188533,
+    "surface_area_error_pct": 0.5731143221744839
+  },
+  {
+    "target": 90,
+    "gpm": 4,
+    "low": 3.7320831374778027,
+    "high": 6.41951997913789,
+    "reference_N": 0.740384395457884,
+    "predicted_N": 0.7308688110220211,
+    "force_abs_pct": 1.2852221757021387,
+    "pressure_RMSE_Pa": 19.593203562413084,
+    "pressure_rel_L2_pct": 1.2568590544054148,
+    "VOF_MAE": 0.031432345509529114,
+    "wet_cell_IoU": 0.9134201189049354,
+    "surface_area_error_pct": 10.513237965862466
+  },
+  {
+    "target": 90,
+    "gpm": 6.41951997913789,
+    "low": 4,
+    "high": 8.053163852344072,
+    "reference_N": 2.0501771953665417,
+    "predicted_N": 2.0157034204262096,
+    "force_abs_pct": 1.6815022144546221,
+    "pressure_RMSE_Pa": 155.27853615934845,
+    "pressure_rel_L2_pct": 3.558432239822318,
+    "VOF_MAE": 0.025383658707141876,
+    "wet_cell_IoU": 0.9378811731094396,
+    "surface_area_error_pct": 19.47471594058018
+  },
+  {
+    "target": 135,
+    "gpm": 6,
+    "low": 4,
+    "high": 8,
+    "reference_N": 2.82777981087379,
+    "predicted_N": 2.7742034637159367,
+    "force_abs_pct": 1.8946435274710405,
+    "pressure_RMSE_Pa": 129.4481959911848,
+    "pressure_rel_L2_pct": 2.4798899727364305,
+    "VOF_MAE": 0.023409156128764153,
+    "wet_cell_IoU": 0.9329823988683044,
+    "surface_area_error_pct": 24.547901122464953
+  }
+]

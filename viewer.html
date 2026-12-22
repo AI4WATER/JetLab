@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jet lab | Impact explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#153146;font:15px/1.48 system-ui,sans-serif}main{max-width:1380px;margin:auto;padding:22px 3%}h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-1px}h2{font-size:18px}small,.muted{color:#496478;font-size:13px}.eyebrow{font-weight:750;font-size:11px;letter-spacing:2px;color:#02796f}header,.row,.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}section,details{background:white;border:1px solid #d5e1e5;border-radius:14px;padding:18px;margin-top:16px}button,input,select{font:inherit;accent-color:#00776d}button,select,input[type=number]{padding:7px 11px;border:1px solid #b6cbd1;border-radius:7px;background:white;color:#143c54}button,select,summary{cursor:pointer}button:hover,button.on{background:#e0f5f0;border-color:#13877f}button{font-size:13px;font-weight:600}select{font-weight:650}input[type=range]{width:100%}label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}.controls{display:grid;grid-template-columns:auto 1fr minmax(190px,auto);gap:25px;align-items:center}.output{padding-left:20px;border-left:1px solid #cbd9de}strong{font-size:32px;letter-spacing:-1px;font-variant-numeric:tabular-nums}#kind{font-size:12px;background:#d9f5ee;color:#075e55;border-radius:20px;padding:5px 12px;font-weight:700}#notice{font-size:13px;background:#fff5dc;padding:9px 14px;margin:12px 0 0;border-radius:8px;color:#724814}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid section{min-width:0}.chart{height:380px}#curve{height:230px}summary{font-weight:700}details p{margin-top:12px}footer{font-size:12px;color:#476479;margin:18px 0}.unit{color:#476479;font-size:17px}#num{width:105px}#range{min-width:150px;flex:1}
+@media(max-width:850px){.controls,.grid{grid-template-columns:1fr;gap:8px}.output{padding:0;border:0}.chart{height:340px}}
+</style>
+<main><header><div><div class="eyebrow">FLUID MECHANICS &nbsp; / &nbsp; JET LAB</div><h1>Impact force and flow around a deflector</h1></div><span id="kind"></span></header>
+<section><div class="controls"><div><label for="target">Deflector</label><select id="target"><option value="45">45° · Inclined plate</option><option value="90">90° · Flat plate</option><option value="135" selected>135° · Concave cone</option></select></div>
+<div><label for="num">Flow rate · US gpm</label><div class="row"><input id="range" aria-label="Flow rate slider" type="range" step="any"><input type="number" id="num" step="any"></div><div class="bar muted" id="bounds"></div></div>
+<div class="output"><div class="eyebrow">AXIAL FORCE</div><strong id="force"></strong> <span class="unit">N</span><div id="si" class="muted"></div></div></div>
+<div id="notice"></div></section>
+<div class="grid"><section><div class="bar"><h2>Water surface</h2><button id="hide">Hide target</button><button id="zoom">Show full tank</button></div><small>Water volume fraction = 0.5 · Gray target · Upward jet</small><div id="water" class="chart"></div><p id="surfaceNote" class="muted"></p><button id="obj">Export full surface (.obj)</button></section>
+<section><div class="bar"><h2>Deflector pressure</h2><button id="scale">Use local scale</button></div><small>Gauge pressure · Pa · View from the jet side</small><div id="press" class="chart"></div><p id="ext" class="muted"></p></section></div>
+<section><div class="bar"><h2>Force versus flow</h2><button id="save">Export current force and face pressures</button></div><div id="curve"></div><small>The line shows predicted force across the available flow range. The orange ring marks your selected flow.</small></section>
+<details><summary>How to interpret the predictions</summary>
+<p>Force and face pressure are divided by flow squared, interpolated, then rescaled. Water fractions are interpolated on each geometry’s own mesh. The displayed surface uses incident-cell averaging and marching tetrahedra. Disconnected sheets can appear or disappear between samples.</p>
+<p>Force estimates use time averages. Pressure and water surfaces represent transient conditions. Agreement with CFD alone cannot establish accuracy for the laboratory apparatus.</p></details>
+<footer>Drag either 3-D view to rotate. Scroll to zoom and double-click to reset. Coordinates are in mm. No network connection is needed.</footer>
+</main>
+<script>/*LIB*/</script><script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id),fmt=(n,d=4)=>n.toFixed(d),flow=q=>String(+q.toFixed(4));
+let key='135',q=5,wide=false,local=false,cache={},timer,current,hiddenTarget=false;
+function decode(str,T=Float32Array){let bytes=Uint8Array.from(atob(str),c=>c.charCodeAt(0));return new T(bytes.buffer)}
+function model(key,q){
+ const D=data[key],R=D.rows;let i,j;
+ {const use=R.filter(r=>r.fit);if(q<use[0].gpm||q>use.at(-1).gpm)throw Error('Outside flow range');i=R.findLastIndex(r=>r.fit&&r.gpm<=q);j=R.findIndex(r=>r.fit&&r.gpm>=q)}
+ let a=R[i],b=R[j],u=i===j?0:(q-a.gpm)/(b.gpm-a.gpm),l=(1-u)*(q/a.gpm)**2,h=u*(q/b.gpm)**2;
+ return {D,i,j,a,b,u,F:l*a.force_N+h*b.force_N,P:D.p[i].map((v,k)=>l*v+h*D.p[j][k])}
+}
+function iso(key,M){
+ const {D,i,j,u}=M;
+ let {x,t,v}=cache[key]??=( {x:decode(D.x),t:decode(D.t,Uint32Array),v:D.v.map(s=>decode(s))} );
+ const f=v[i].map((z,k)=>z*(1-u)+u*v[j][k]),N=f.length,idx=new Map(),out={x:[],y:[],z:[],i:[],j:[],k:[]};
+ function pt(a,b){
+  let code=a*N+b;if(idx.has(code))return idx.get(code);
+  let h=(f[a]-.5)/(f[a]-f[b]),k=out.x.length;idx.set(code,k);
+  out.x.push(x[3*a]*(1-h)+x[3*b]*h);out.y.push(x[3*a+1]*(1-h)+x[3*b+1]*h);out.z.push(x[3*a+2]*(1-h)+x[3*b+2]*h);return k
+ }
+ function face(a,b,c,d){
+  let x=out.x,y=out.y,z=out.z,ux=x[b]-x[a],uy=y[b]-y[a],uz=z[b]-z[a],vx=x[c]-x[a],vy=y[c]-y[a],vz=z[c]-z[a];
+  if((uy*vz-uz*vy)*(coords[3*d]-x[a])+(uz*vx-ux*vz)*(coords[3*d+1]-y[a])+(ux*vy-uy*vx)*(coords[3*d+2]-z[a])<0)[b,c]=[c,b];
+  out.i.push(a);out.j.push(b);out.k.push(c)
+ }
+ const coords=x;
+ for(let m=0;m<t.length;m+=4){
+  let W=[],A=[];for(let k=m;k<m+4;k++)(f[t[k]]>=.5?W:A).push(t[k]);
+  if(!W.length||!A.length)continue;
+  let [a,b,c]=W,[d,e,g]=A;
+  if(W.length===1)face(pt(a,d),pt(a,e),pt(a,g),d);
+  if(W.length===3)face(pt(a,d),pt(b,d),pt(c,d),d);
+  if(W.length===2){face(pt(a,d),pt(a,e),pt(b,e),d);face(pt(a,d),pt(b,e),pt(b,d),d)}
+ }
+ return out
+}
+const config={responsive:true,displaylogo:false,scrollZoom:true,modeBarButtonsToRemove:['sendDataToCloud','orbitRotation']};
+function scene(z,r,eye,id){
+ const axis=(range,title)=>({range,title:{text:title,font:{size:11}},tickfont:{size:10},backgroundcolor:'#f5f9fa',gridcolor:'#dce7ec',showbackground:true,zeroline:false,showspikes:false,nticks:5});
+ return {margin:{l:0,r:0,b:0,t:0},uirevision:key+id,scene:{aspectmode:'data',xaxis:axis([-r,r],'x'),yaxis:axis([-r,r],'y'),zaxis:axis(z,'z'),camera:{eye,projection:{type:'orthographic'}},dragmode:'orbit'}}
+}
+function draw(){
+ const M=current=model(key,q),{D,F,P}=M,surface=iso(key,M);
+ $('kind').textContent='Surrogate prediction';
+ $('force').textContent=fmt(F);$('si').textContent=flow(q)+' US gpm  ·  '+fmt(q*0.0630901964,3)+' L/s';
+ $('notice').textContent=key==='90'?'Flat plate predictions are provisional because convergence evidence is limited.':key==='135'?'Use caution near the upper flow limit. The cone simulation ended early.':'Compare the predicted force with your measured force at the same flow rate.';
+ const wall={type:'mesh3d',...Object.fromEntries(['x','y','z','i','j','k'].map((k,n)=>[k,(n<3?D.w:D.tri).map(v=>v[n%3])])),hoverinfo:'skip',flatshading:true,showscale:false};
+ const W={type:'mesh3d',...surface,color:'#108abc',lighting:{ambient:.48,diffuse:.8,specular:.42,roughness:.42},hoverinfo:'skip'};
+ M.surface=surface;
+ Plotly.react('water',[W,{...wall,color:'#748290',visible:!hiddenTarget}],scene(wide?[-100,340]:[148,282],wide?102:65,{x:1.1,y:-1.24,z:-.52},'w'+wide),config);
+ $('surfaceNote').textContent=(wide?'Full domain':'Detail around the jet and target')+' · '+surface.i.length.toLocaleString()+' triangles before clipping.';
+ let lo=Math.min(...P),hi=Math.max(...P);
+ $('ext').textContent='Minimum '+fmt(lo,0)+' Pa   ·   Maximum '+fmt(hi,0)+' Pa   ·   '+P.length+' triangular faces';
+ const ctr=D.tri.map(t=>[0,1,2].map(n=>t.reduce((s,k)=>s+D.w[k][n],0)/3));
+ Plotly.react('press',[{...wall,intensity:P,intensitymode:'cell',colorscale:'Viridis',cmin:local?lo:-2000,cmax:local?hi:30000,showscale:true,colorbar:{title:{text:'Pa'},thickness:13,len:.83,tickfont:{size:10}},lighting:{ambient:1,diffuse:0,specular:0,fresnel:0}},{type:'scatter3d',mode:'markers',x:ctr.map(v=>v[0]),y:ctr.map(v=>v[1]),z:ctr.map(v=>v[2]-.04),marker:{size:2,opacity:.01},text:P.map(v=>fmt(v,1)+' Pa'),hovertemplate:'%{text}<extra></extra>'}],scene([232,282],24,{x:.45,y:-.84,z:-1.72},'p'),config);
+ let k=key,R=data[k].rows.filter(x=>x.fit),X=Array.from({length:121},(_,n)=>n===120?R.at(-1).gpm:R[0].gpm+(R.at(-1).gpm-R[0].gpm)*n/120);
+ Plotly.react('curve',[{x:X,y:X.map(x=>model(k,x,false).F),mode:'lines',line:{color:'#08786f'},name:'Surrogate'},{x:[q],y:[F],mode:'markers',marker:{size:15,symbol:'circle-open',color:'#c45020',line:{width:3}},name:'Selected'}],{margin:{l:60,b:46,t:10,r:30},showlegend:false,xaxis:{title:{text:'Flow (US gpm)'},gridcolor:'#e9eff2'},yaxis:{title:{text:'Force (N)'},gridcolor:'#e9eff2'}},{responsive:true,displayModeBar:false});
+}
+function select(k,x){
+ clearTimeout(timer);key=String(k);q=x;
+ $('target').value=key.split(' ')[0];let R=data[$('target').value].rows.filter(r=>r.fit);
+ for(let id of ['range','num']){let el=$(id);el.min=R[0].gpm;el.max=R.at(-1).gpm;el.value=x}
+ $('bounds').innerHTML='<span>'+flow(R[0].gpm)+'</span><span>'+flow(R.at(-1).gpm)+'</span>';
+ draw()
+}
+$('target').onchange=e=>select(e.target.value,5);
+$('range').oninput=e=>{let el=e.target,x=+el.value===+el.min||+el.value===+el.max?+el.value:Math.max(+el.min,Math.min(+el.max,Math.round(+el.value*100)/100));$('num').value=x;clearTimeout(timer);timer=setTimeout(()=>select(key,x),100)};
+$('hide').onclick=()=>{hiddenTarget=!hiddenTarget;$('hide').textContent=hiddenTarget?'Show target':'Hide target';draw()};
+$('obj').onclick=()=>{
+ const s=current.surface,lines=['# Jet lab | '+key+' deg | '+q+' US gpm | '+$('kind').textContent+' | water VOF 0.5 | mm'];
+ s.x.forEach((x,i)=>lines.push(['v',x,s.y[i],s.z[i]].join(' ')));
+ s.i.forEach((i,n)=>lines.push(['f',i+1,s.j[n]+1,s.k[n]+1].join(' ')));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/plain'}));a.download='water_'+key+'_'+flow(q)+'.obj';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+$('num').onchange=e=>{let el=e.target;if(!el.value||!el.checkValidity()){el.reportValidity();el.value=q;return}select(key,+el.value)};
+$('zoom').onclick=()=>{wide=!wide;$('zoom').textContent=wide?'Focus on jet':'Show full tank';draw()};
+$('scale').onclick=()=>{local=!local;$('scale').textContent=local?'Use fixed scale':'Use local scale';draw()};
+$('save').onclick=()=>{
+ const {D,F,P}=current;
+ let rows=['target,gpm,source,force_N,face_local_index,x_mm,y_mm,z_mm,gauge_Pa'];
+ D.tri.forEach((t,n)=>rows.push([key,q,$('kind').textContent,F,n,...[0,1,2].map(k=>t.reduce((s,i)=>s+D.w[i][k],0)/3),P[n]].join(',')));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='jet_'+key+'_'+flow(q)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+select(135,5);
+</script></html>

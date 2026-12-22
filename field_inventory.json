@@ -1,0 +1,167 @@
+{
+  "scope": "Structural checks only. Verify phase identities, convergence and field timing separately.",
+  "sources": [
+    {
+      "angle": 45,
+      "nominal_or_legacy_estimate_gpm": 4,
+      "case": "cfd_runs\\2026-12-10\\panel_matched_targets\\45deg_4gpm\\convergence_batches\\batch_04\\checkpoint.cas.h5",
+      "data": "cfd_runs\\2026-12-10\\panel_matched_targets\\45deg_4gpm\\convergence_batches\\batch_04\\checkpoint.dat.h5",
+      "mesh_digest": "cf4c823b189938beed5c2bbb4ca9520a57c4da53230aa755f8516a8e5d5fb52f",
+      "zone": "deflector",
+      "faces": 428,
+      "cells": 276812,
+      "pressure_range_Pa": [
+        -427.4902622290548,
+        4682.251172090314
+      ],
+      "phase3_fraction_range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "angle": 135,
+      "nominal_or_legacy_estimate_gpm": 4,
+      "case": "cfd_runs\\2026-12-10\\panel_matched_targets\\135deg_4gpm\\convergence_batches\\batch_05\\checkpoint.cas.h5",
+      "data": "cfd_runs\\2026-12-10\\panel_matched_targets\\135deg_4gpm\\convergence_batches\\batch_05\\checkpoint.dat.h5",
+      "mesh_digest": "ccaae6e7b9c0fc936100dbac6b1b1ddaa1878d15e47f3dd9a906032e8360702b",
+      "zone": "deflector",
+      "faces": 428,
+      "cells": 276812,
+      "pressure_range_Pa": [
+        -113.25707875911495,
+        6380.927890379795
+      ],
+      "phase3_fraction_range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "angle": 45,
+      "nominal_or_legacy_estimate_gpm": 6,
+      "case": "cfd_runs\\2026-12-10\\panel_matched_targets\\flow_sweep\\6gpm\\45deg_6gpm\\convergence_batches\\batch_02\\checkpoint.cas.h5",
+      "data": "cfd_runs\\2026-12-10\\panel_matched_targets\\flow_sweep\\6gpm\\45deg_6gpm\\convergence_batches\\batch_02\\checkpoint.dat.h5",
+      "mesh_digest": "cf4c823b189938beed5c2bbb4ca9520a57c4da53230aa755f8516a8e5d5fb52f",
+      "zone": "deflector",
+      "faces": 428,
+      "cells": 276812,
+      "pressure_range_Pa": [
+        -1147.5109650860472,
+        11644.744962205705
+      ],
+      "phase3_fraction_range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "angle": 135,
+      "nominal_or_legacy_estimate_gpm": 6,
+      "case": "cfd_runs\\2026-12-10\\panel_matched_targets\\flow_sweep\\6gpm\\135deg_6gpm\\convergence_batches\\batch_02\\checkpoint.cas.h5",
+      "data": "cfd_runs\\2026-12-10\\panel_matched_targets\\flow_sweep\\6gpm\\135deg_6gpm\\convergence_batches\\batch_02\\checkpoint.dat.h5",
+      "mesh_digest": "ccaae6e7b9c0fc936100dbac6b1b1ddaa1878d15e47f3dd9a906032e8360702b",
+      "zone": "deflector",
+      "faces": 428,
+      "cells": 276812,
+      "pressure_range_Pa": [
+        -212.614753389544,
+        15642.53387117634
+      ],
+      "phase3_fraction_range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "angle": 45,
+      "nominal_or_legacy_estimate_gpm": 8,
+      "case": "cfd_runs\\2026-12-10\\panel_matched_targets\\flow_sweep\\8gpm\\45deg_8gpm\\convergence_batches\\batch_02\\checkpoint.cas.h5",
+      "data": "cfd_runs\\2026-12-10\\panel_matched_targets\\flow_sweep\\8gpm\\45deg_8gpm\\convergence_batches\\batch_02\\checkpoint.dat.h5",
+      "mesh_digest": "cf4c823b189938beed5c2bbb4ca9520a57c4da53230aa755f8516a8e5d5fb52f",
+      "zone": "deflector",
+      "faces": 428,
+      "cells": 276812,
+      "pressure_range_Pa": [
+        -1871.8794460705649,
+        21044.297641090012
+      ],
+      "phase3_fraction_range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "angle": 135,
+      "nominal_or_legacy_estimate_gpm": 8,
+      "case": "cfd_runs\\2026-12-10\\panel_matched_targets\\flow_sweep\\8gpm\\135deg_8gpm\\convergence_batches\\batch_02\\checkpoint.cas.h5",
+      "data": "cfd_runs\\2026-12-10\\panel_matched_targets\\flow_sweep\\8gpm\\135deg_8gpm\\convergence_batches\\batch_02\\checkpoint.dat.h5",
+      "mesh_digest": "ccaae6e7b9c0fc936100dbac6b1b1ddaa1878d15e47f3dd9a906032e8360702b",
+      "zone": "deflector",
+      "faces": 428,
+      "cells": 276812,
+      "pressure_range_Pa": [
+        -413.1575881850279,
+        28491.052902891
+      ],
+      "phase3_fraction_range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "angle": 90,
+      "nominal_or_legacy_estimate_gpm": 3.7320831374778027,
+      "case": "..\\Jet_Impact_CFD\\Fluent\\Jet_HM15008_90_4gpm-4.cas.h5",
+      "data": "..\\Jet_Impact_CFD\\Fluent\\Jet_HM15008_90_4gpm-4-0.5.dat.h5",
+      "mesh_digest": "372288a12f8c03cbe74c3b9444e87a69854ff266d8aa9fc31c0460d64eadeafc",
+      "zone": "deflector",
+      "faces": 428,
+      "cells": 276812,
+      "pressure_range_Pa": [
+        -25.639737087130275,
+        5394.299579011276
+      ],
+      "phase3_fraction_range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "angle": 90,
+      "nominal_or_legacy_estimate_gpm": 6.41951997913789,
+      "case": "..\\Jet_Impact_CFD\\Fluent\\Jet_HM15008_90_transient-2.cas.h5",
+      "data": "..\\Jet_Impact_CFD\\Fluent\\Jet_HM15008_90_transient-2-0.3.dat.h5",
+      "mesh_digest": "372288a12f8c03cbe74c3b9444e87a69854ff266d8aa9fc31c0460d64eadeafc",
+      "zone": "deflector",
+      "faces": 428,
+      "cells": 276812,
+      "pressure_range_Pa": [
+        -25.312651617573113,
+        17396.730083412658
+      ],
+      "phase3_fraction_range": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "angle": 90,
+      "nominal_or_legacy_estimate_gpm": 8.053163852344072,
+      "case": "..\\Jet_Impact_CFD\\Fluent\\Jet_HM15008_90_8gpm-3.cas.h5",
+      "data": "..\\Jet_Impact_CFD\\Fluent\\Jet_HM15008_90_8gpm-3-0.4.dat.h5",
+      "mesh_digest": "372288a12f8c03cbe74c3b9444e87a69854ff266d8aa9fc31c0460d64eadeafc",
+      "zone": "deflector",
+      "faces": 428,
+      "cells": 276812,
+      "pressure_range_Pa": [
+        -55.95935666798638,
+        27765.377727640298
+      ],
+      "phase3_fraction_range": [
+        0.0,
+        1.0
+      ]
+    }
+  ]
+}
